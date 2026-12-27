@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build" content="2"><title>Gridwit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="build" content="3"><title>Gridwit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">
 *{box-sizing:border-box}html{min-height:100%}
@@ -76,8 +76,8 @@ function host(){
  });
  update();
 }
-function act(i,m){if(m.wager!==undefined&&cur&&gold&&i===buzz&&wager===null){const n=Math.floor(+m.wager),max=Math.max(players[i].score,100*round);
-  if(n>=1&&n<=max){wager=n;countdown();update()}}
+function act(i,m){if(m.wager!==undefined&&cur&&gold&&i===buzz&&wager===null){const n=Math.floor(+m.wager);
+  if(n>=1&&Number.isSafeInteger(n)){wager=n;countdown();update()}}
   if(m.buzz&&cur&&!wait&&!reveal&&buzz===null&&!locked.includes(i)){buzz=i;sound('buzz');update()}}
 function devMode(){dev=true;code='DEV';
  game=JSON.parse(JSON.stringify(draft));
@@ -163,7 +163,7 @@ function join(){
 }
 function playerHTML(s){const i=s.you,can=s.cur&&!s.wait&&!s.reveal&&s.buzz===null&&!s.locked.includes(i);
  return`<h1>${badge(i)} ${esc(s.players[i].name)}</h1>${scores(s)}`+(!s.started?'<p class="q">You’re in. Waiting for the host to start.</p>':board(s,false,i))+
- (s.gold&&s.cur&&s.buzz===i&&s.wager===null?`<p>Wager $1 to $${Math.max(s.players[i].score,100*s.round)}</p><input id="w${i}" type="number" min="1"> <button onclick="const n=$('w${i}').value;${dev?`act(${i},{wager:n})`:'conn.send({wager:n})'}">Lock in wager</button>`:'')+
+ (s.gold&&s.cur&&s.buzz===i&&s.wager===null?`<p>Wager any amount, $1 or more</p><input id="w${i}" type="number" min="1"> <button onclick="const n=$('w${i}').value;${dev?`act(${i},{wager:n})`:'conn.send({wager:n})'}">Lock in wager</button>`:'')+
  (s.cur&&!s.gold&&!s.reveal?`<button class="buzz red" ${can?'':'disabled'} onclick="${dev?`act(${i},{buzz:1})`:'this.disabled=true;conn.send({buzz:1})'}">${s.buzz===i?'Answer now!':'Buzz'}</button>`:'')}
 function player(s){app.innerHTML=s.started?playerHTML(s):`<div class="home">${LOGO}${playerHTML(s)}</div>`}
 let base=devicePixelRatio,zt;
