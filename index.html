@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build" content="8"><title>Gridwit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="build" content="9"><title>Gridwit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">
 :root{--ink:#1d1b2f;--paper:#fbf3e4;--red:#e4472f;--blue:#2457d6;--yellow:#ffc53d;--green:#14804a;--pink:#f490b5;--teal:#2fb8a6}
@@ -33,6 +33,12 @@ button:disabled{opacity:.45;cursor:default;box-shadow:none}:focus-visible{outlin
 .zoom{animation:zoom .45s ease-out}.flip{animation:flip .55s ease-out}.fade{animation:fade .3s}
 @keyframes zoom{from{transform:scale(.2);opacity:0}}@keyframes flip{from{transform:perspective(900px) rotateX(-90deg)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.7)}}@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.zoom,.flip,.fade,.hit{animation:none}}
+.zoom{animation:rise .35s cubic-bezier(.2,.8,.2,1)}.flip{animation:none}.flip .q{animation:wipe .45s ease-out}
+.fade{animation:none}.fade .col{animation:rise .3s ease-out backwards}.fade .col:nth-child(2){animation-delay:.05s}.fade .col:nth-child(3){animation-delay:.1s}.fade .col:nth-child(4){animation-delay:.15s}.fade .col:nth-child(5){animation-delay:.2s}.fade .col:nth-child(n+6){animation-delay:.25s}
+.cards .card{animation:rise .35s ease-out backwards}.cards .card+.card{animation-delay:.08s}
+.tile{transition:transform .12s,background-color .12s}.tile:hover:enabled{transform:translateY(-3px)}
+@keyframes rise{from{transform:translateY(18px);opacity:0}}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div>
 <script src="peerjs.min.js"></script>
 <script>
