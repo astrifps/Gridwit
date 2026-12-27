@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build" content="4"><title>Gridwit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="build" content="7"><title>Gridwit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">
 *{box-sizing:border-box}html{min-height:100%}
@@ -28,6 +28,8 @@ button:hover:enabled,.file:hover{background:#ffffff2e}button:disabled{opacity:.4
 .home .q{min-height:0;width:min(700px,100%);font-size:clamp(28px,3vw,56px)}.home input{text-align:center}
 .logo{width:clamp(96px,16vh,200px);height:auto;aspect-ratio:1;filter:drop-shadow(0 10px 24px #0008);animation:float 3s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-10px)}}
 .spin{width:48px;height:48px;border:6px solid #ffffff33;border-top-color:#5eead4;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#media iframe{display:block;margin:0 auto 12px;width:min(720px,100%);height:40vh;border:0;border-radius:16px;background:#000}
+img.badge{object-fit:cover}.pfp{width:96px;height:96px;border-radius:50%}
 #zoom{position:fixed;right:16px;bottom:16px;background:#fff;color:#241b45;padding:8px 14px;border-radius:99px;font-weight:700}
 .dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dev section{background:#00000045;border-radius:16px;padding:12px}
 .dev .grid{min-height:0}.dev .tile{font-size:15px;min-height:38px;padding:2px}.dev .cat{font-size:11px}.dev .q{font-size:18px;min-height:0;padding:12px}.dev h1{font-size:26px}
@@ -46,15 +48,16 @@ function sound(type){
  o.type=type=='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)});
 }
+function exitGame(){share?.close();location.reload()}
 function home(){app.innerHTML=`<div class="home">${LOGO}<h1>Gridwit</h1><p>Version ${document.querySelector("meta[name=build]").content}</p><button onclick="host()">Host a game</button><button onclick="editor()">Make a game</button><button onclick="devMode()">Dev mode</button>
-<h2>Join a game</h2><input id="code" placeholder="Room code" maxlength="5"> <input id="name" placeholder="Your name" maxlength="16"> <button onclick="join()">Join</button><p id="err"></p></div>`}
+<h2>Your profile</h2><img id="me" class="pfp" ${myPic?`src="${myPic}"`:'hidden'}><label class="file">Choose picture<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>${window.gridwit?'<button onclick="google(this)">Sign in with Google</button>':''}<h2>Join a game</h2><input id="code" placeholder="Room code" maxlength="5"> <input id="name" placeholder="Username" maxlength="16" value="${esc(localStorage.getItem('name')||'')}"> <button onclick="join()">Join</button><p id="err"></p></div>`}
 
 /* editor */
 function editor(){draft.cats2=draft.cats2||[1,2,3,4,5].map(blankCat);app.innerHTML=`<h1>Make a game</h1><input value="${esc(draft.title)}" oninput="draft.title=this.value">
 <button onclick="save()">Save to file</button><label class="file">Open file<input type="file" accept=".json" hidden onchange="load(this,editor)"></label>
 <button onclick="draft[eb].push(blankCat());editor()">Add category</button><button onclick="eb=eb=='cats'?'cats2':'cats';editor()">Editing board ${eb=='cats'?1:2} (switch)</button><button onclick="home()">Back</button>`+
 draft[eb].map((c,i)=>`<h3><input placeholder="Category ${i+1}" value="${esc(c.name)}" oninput="draft[eb][${i}].name=this.value"> <button onclick="if(draft[eb].length>1){draft[eb].splice(${i},1);editor()}">Remove</button></h3>`+
-c.qs.map((x,j)=>`<div class="row">$${(j+1)*(eb=='cats'?100:200)}<br>${['q','a'].map(k=>`<textarea placeholder="${k=='q'?'Question':'Answer'}" oninput="draft[eb][${i}].qs[${j}].${k}=this.value">${esc(x[k])}</textarea>`).join('')}</div>`).join('')).join('')}
+c.qs.map((x,j)=>`<div class="row">$${(j+1)*(eb=='cats'?100:200)}<br>${['q','a'].map(k=>`<textarea placeholder="${k=='q'?'Question':'Answer'}" oninput="draft[eb][${i}].qs[${j}].${k}=this.value">${esc(x[k])}</textarea>`).join('')}<input style="width:99%" placeholder="YouTube or TikTok link (optional)" value="${esc(x.m||'')}" oninput="draft[eb][${i}].qs[${j}].m=this.value"></div>`).join('')).join('')}
 function save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft)],{type:'application/json'}));
 a.download=(draft.title.replace(/[^\w ]/g,'')||'game')+'.json';a.click()}
 function load(input,then){const f=input.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);
@@ -62,16 +65,16 @@ if(!d.cats.every(c=>c.qs.length))throw 0;draft=d;eb='cats';then()}).catch(()=>al
 
 /* host */
 function loading(title){app.innerHTML=`<div class="home">${LOGO}<h1>${title}</h1><div class="spin"></div><p id="err">This can take a few seconds.</p><button onclick="location.reload()">Back</button></div>`}
-function host(){
+function host(){banned=[];
  code=Math.random().toString(36).slice(2,7).toUpperCase();
  peer=new Peer('gridwit-'+code);
  peer.on('error',e=>alert('Connection problem: '+e.type));
  loading('Creating your room…');peer.on('open',update);
  peer.on('connection',c=>{
   c.on('data',m=>{
-   if(m.join){let p=players.find(p=>p.name==m.join);
+   if(m.join){if(banned.includes(String(m.join).toLowerCase())){c.send({kicked:1});return}let p=players.find(p=>p.name==m.join);
     if(p&&p.conn.open){c.send({error:'That name is taken.'});return}
-    if(p)p.conn=c;else players.push({name:m.join,score:0,conn:c});update()}
+    if(p)p.conn=c;else players.push({name:String(m.join).slice(0,16),score:0,conn:c,pic:okPic(m.pic)});update()}
    const i=players.findIndex(p=>p.conn==c);if(i>=0)act(i,m);
   });
   c.on('close',update);
@@ -79,7 +82,7 @@ function host(){
 }
 function act(i,m){if(m.wager!==undefined&&cur&&gold&&i===buzz&&wager===null){const n=Math.floor(+m.wager);
   if(n>=1&&Number.isSafeInteger(n)){wager=n;countdown();update()}}
-  if(m.buzz&&cur&&!wait&&!reveal&&buzz===null&&!locked.includes(i)){buzz=i;sound('buzz');update()}}
+  if(m.buzz&&cur&&!wait&&!reveal&&buzz===null&&!locked.includes(i)){buzz=i;localStorage.setItem('name',me);sound('buzz');update()}}
 function devMode(){dev=true;code='DEV';
  game=JSON.parse(JSON.stringify(draft));
  if(!game.cats.some(c=>c.qs.some(x=>x.q)))game={title:'Sample game',cats:['Animals','Space','Food','Games','Music'].map(n=>({name:n,qs:[1,2,3,4,5].map(k=>({q:`Sample ${n.toLowerCase()} question ${k}`,a:`Sample answer ${k}`}))}))};
@@ -106,13 +109,32 @@ function pause(){if(paused){tick();globalThis.speechSynthesis?.resume()}else{cle
 function stop(){clearInterval(timer);wait=0;paused=false;globalThis.speechSynthesis?.cancel()}
 function showAnswer(){stop();reveal=true;buzz=null;update()}
 function close_(){stop();reveal=false;used[cur.join('-')]=1;cur=buzz=null;update()}
-function view(){return{paused,wait,reveal,a:reveal?game.cats[cur[0]].qs[cur[1]].a:'',key:[round,cur,reveal,started,wait>0].join(),round,gold,wager,more:round==1&&has(game?.cats2),started,turn,buzz,locked,cur,used,
+function view(){return{media:cur&&!wait&&(reveal||!(gold&&wager===null))?game.cats[cur[0]].qs[cur[1]].m||'':'',paused,wait,reveal,a:reveal?game.cats[cur[0]].qs[cur[1]].a:'',key:[round,cur,reveal,started,wait>0].join(),round,gold,wager,more:round==1&&has(game?.cats2),started,turn,buzz,locked,cur,used,
  title:game?.title||'',cats:game?game.cats.map(c=>({name:c.name,n:c.qs.length})):[],
- q:cur&&!wait&&(reveal||!(gold&&wager===null))?game.cats[cur[0]].qs[cur[1]].q:'',players:players.map(p=>({name:p.name,score:p.score}))}}
+ q:cur&&!wait&&(reveal||!(gold&&wager===null))?game.cats[cur[0]].qs[cur[1]].q:'',players:players.map(p=>({name:p.name,score:p.score,pic:p.pic}))}}
 const COL=['#ff6b6b','#ffd166','#5eead4','#7dd3fc','#c4b5fd','#f9a8d4','#a3e635','#fdba74'],SYM=['★','▲','●','◆','♥','⚡','♣','☾'];
-const badge=i=>`<span class="badge" style="background:${COL[i%8]}">${SYM[i%8]}</span>`;
+const badge=(i,pic)=>pic?`<img class="badge" src="${pic}" alt="">`:`<span class="badge" style="background:${COL[i%8]}">${SYM[i%8]}</span>`;
 const LOGO='<svg class="logo" viewBox="0 0 512 512" aria-label="Gridwit logo"><rect width="512" height="512" rx="110" fill="#2a1f52"/><rect x="64" y="64" width="180" height="180" rx="36" fill="#5eead4"/><rect x="268" y="64" width="180" height="180" rx="36" fill="#c4b5fd"/><rect x="64" y="268" width="180" height="180" rx="36" fill="#f9a8d4"/><rect x="268" y="268" width="180" height="180" rx="36" fill="#fdba74"/><polygon points="256,106 294,204 399,210 317,276 344,377 256,320 168,377 195,276 113,210 218,204" fill="#fff"/></svg>';
-const scores=s=>s.players.map((p,i)=>`<button ${s.host?`onclick="turn=${i};update()"`:'disabled style="opacity:1"'}>${badge(i)}${esc(p.name)}${i===s.buzz?' 🔔':i===s.turn?' 👈':''}: $${p.score}</button>`).join('');
+let banned=[],kicked=false;
+function embed(u,auto){let m=String(u||'').match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/);
+ if(m)return`https://www.youtube.com/embed/${m[1]}?autoplay=${+auto}`;
+ m=String(u||'').match(/tiktok\.com\/@[\w.-]+\/video\/(\d+)/);return m?`https://www.tiktok.com/player/v1/${m[1]}?autoplay=${+auto}`:''}
+function showMedia(doc,url,auto){let box=doc.getElementById('media');if(!box){box=doc.createElement('div');box.id='media';doc.body.prepend(box)}
+ const src=embed(url,auto);if(box.dataset.src!==src){box.dataset.src=src;box.innerHTML=src?`<iframe src="${src}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`:''}}
+let myPic=localStorage.getItem('pic')||'';
+const okPic=p=>typeof p=='string'&&p.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?p:'';
+function setPic(input){const f=input.files[0];if(f)usePic(URL.createObjectURL(f))}
+async function google(b){b.disabled=true;b.textContent='Finish signing in in your browser…';
+ try{const u=await gridwit.google();if($('name')){$('name').value=u.name.slice(0,16);localStorage.setItem('name',$('name').value);if(u.picture)usePic(u.picture)}b.textContent='Signed in'}
+ catch(e){b.textContent='Sign-in failed. Try again';b.disabled=false}}
+function usePic(src){const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;
+ const n=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,96,96);
+ myPic=c.toDataURL('image/jpeg',.8);localStorage.setItem('pic',myPic);$('me').src=myPic;$('me').hidden=false};img.src=src}
+function kick(i){const p=players[i];if(!confirm('Kick '+p.name+'?'))return;banned.push(p.name.toLowerCase());p.conn.send({kicked:1});setTimeout(()=>p.conn.close?.(),500);
+ players.splice(i,1);locked=locked.filter(j=>j!==i).map(j=>j>i?j-1:j);if(turn>i)turn--;if(turn>=players.length)turn=0;
+ if(buzz===i){buzz=null;if(gold&&cur)reveal=true}else if(buzz>i)buzz--;
+ if(!players.length){stop();started=reveal=false;cur=null}update()}
+const scores=s=>s.players.map((p,i)=>`<button ${s.host?`onclick="turn=${i};update()"`:'disabled style="opacity:1"'}>${badge(i,p.pic)}${esc(p.name)}${i===s.buzz?' 🔔':i===s.turn?' 👈':''}: $${p.score}</button>`).join('');
 function board(s,can,who){const anim=s.anim?(s.reveal?'flip':s.cur?'zoom':'fade'):'';
  return`<div class="${anim}">${screen(s,can,who)}</div>`}
 function screen(s,can,who){
@@ -120,10 +142,10 @@ function screen(s,can,who){
  if(s.wait)s={...s,q:game.cats[s.cur[0]].qs[s.cur[1]].q};
  if(s.reveal)return`<h2>${esc(s.cats[s.cur[0]].name)}</h2><p>${esc(s.q)}</p><div class="q">${esc(s.a)}</div>`;
  if(!s.started)return`<p class="q">Room code: ${code}</p>`;
- if(s.cur)return`<h2>${esc(s.cats[s.cur[0]].name)} ${s.gold?'· ★ Golden Gamble ★':'for $'+(s.cur[1]+1)*100*s.round}</h2><div class="q">${s.gold&&s.wager===null?esc(s.players[s.buzz].name)+' is placing a wager…':esc(s.q)}</div>${s.gold&&s.wager?`<h2>Wager: $${s.wager}</h2>`:''}${s.buzz===null?'<h2>Buzzers open</h2>':`<div class="hit" style="--c:${COL[s.buzz%8]}">${badge(s.buzz)}<b>${esc(s.players[s.buzz].name)}</b> buzzed in!</div>`}`;
+ if(s.cur)return`<h2>${esc(s.cats[s.cur[0]].name)} ${s.gold?'· ★ Golden Gamble ★':'for $'+(s.cur[1]+1)*100*s.round}</h2><div class="q">${s.gold&&s.wager===null?esc(s.players[s.buzz].name)+' is placing a wager…':esc(s.q)}</div>${s.gold&&s.wager?`<h2>Wager: $${s.wager}</h2>`:''}${s.buzz===null?'<h2>Buzzers open</h2>':`<div class="hit" style="--c:${COL[s.buzz%8]}">${badge(s.buzz,s.players[s.buzz].pic)}<b>${esc(s.players[s.buzz].name)}</b> buzzed in!</div>`}`;
  const done=s.cats.every((c,i)=>[...Array(c.n).keys()].every(j=>s.used[i+'-'+j]));
  if(done&&s.more)return`<p class="q">Board 1 complete!</p>`;
- if(done)return`<p class="q">${esc([...s.players].sort((a,b)=>b.score-a.score)[0].name)} is on top. Game over!</p>`;
+ if(done)return`<p class="q">${esc([...s.players].sort((a,b)=>b.score-a.score)[0].name)} is on top. Game over!</p>${s.host||who!==undefined?'<p style="text-align:center"><button onclick="exitGame()">Exit game</button></p>':''}`;
  return`<h2>${esc(s.players[s.turn].name)}’s choice${s.host?'':' · tell the host'}</h2><div class="grid">`+s.cats.map((c,i)=>`<div class="col"><div class="cat">${esc(c.name)}</div>`+
  [...Array(c.n).keys()].map(j=>`<button class="tile" ${s.used[i+'-'+j]||!can?'disabled':''} onclick="choose(${i},${j},${who})">${s.used[i+'-'+j]?'':'$'+(j+1)*100*s.round}</button>`).join('')+'</div>').join('')+'</div>';
 }
@@ -138,16 +160,17 @@ function update(){
  h=h.replace('</p>',` <label><input type="checkbox" ${aloud?'checked':''} onchange="aloud=this.checked"> Read questions aloud on this PC</label></p>`);
  if(cur&&!reveal&&!(gold&&wager===null))h+=wait?`<p>Question appears for players in ${wait}s <button onclick="pause()">${paused?'Resume':'Pause'} timer</button><button onclick="stop();update()">Show question now</button></p>`
   :buzz===null||gold?'<p><button onclick="countdown();update()">Hide and restart timer</button></p>':'';
+ if(players.length)h+='<p>'+players.map((p,i)=>`<button onclick="kick(${i})">Kick ${esc(p.name)}</button>`).join('')+'</p>';
  if(cleared&&s.more)h+='<button onclick="nextBoard()">Start board 2</button>';
  if(cur){const x=game.cats[cur[0]].qs[cur[1]];h+=`<div class="ans">Answer (only you): ${esc(x.a)}</div>
  <button class="green" ${wait||buzz===null||gold&&wager===null?'disabled':''} onclick="judge(true)">Correct</button><button class="red" ${wait||buzz===null||gold&&wager===null?'disabled':''} onclick="judge(false)">Wrong</button>${reveal?'<button onclick="close_()">Back to board</button>':'<button onclick="showAnswer()">Reveal answer</button>'}`}
  app.style.maxWidth=dev?'none':'';
- app.innerHTML=dev?`<button onclick="location.reload()">Exit dev mode</button><section>${h}</section><h2>What each player sees</h2><div class="dev">${players.map((p,i)=>`<section>${playerHTML({...view(),anim:s.anim,you:i})}</section>`).join('')}</div>`:started?h:`<div class="home">${LOGO}${h}</div>`;drawShare(s.anim);
+ app.innerHTML=dev?`<button onclick="location.reload()">Exit dev mode</button><section>${h}</section><h2>What each player sees</h2><div class="dev">${players.map((p,i)=>`<section>${playerHTML({...view(),anim:s.anim,you:i})}</section>`).join('')}</div>`:started?h:`<div class="home">${LOGO}${h}</div>`;showMedia(document,s.media,false);drawShare(s.anim);
 }
 function choose(c,r,who){who!==undefined&&dev?act(who,{pick:[c,r]}):conn?conn.send({pick:[c,r]}):pick(c,r)}
 function openShare(){share=window.open('','bbshare','width=1100,height=750');if(!share)return alert('Allow pop-ups, then try again.');
- share.document.head.innerHTML='<title>Gridwit (share this)</title>'+[...document.querySelectorAll('link,#css')].map(e=>e.outerHTML).join('');drawShare()}
-function drawShare(anim){if(share&&!share.closed){const s={...view(),anim};share.document.body.innerHTML=`${s.started?'':'<div style="text-align:center">'+LOGO+'</div>'}<h1>${esc(s.title||'Gridwit')}</h1>${board(s,false).replace(/disabled /g,'')}${scores(s)}`;
+ share.document.head.innerHTML='<title>Gridwit (share this)</title>'+[...document.querySelectorAll('link,#css')].map(e=>e.outerHTML).join('');share.document.body.innerHTML='<div id="app"></div>';drawShare()}
+function drawShare(anim){if(share&&!share.closed){const s={...view(),anim};showMedia(share.document,s.media,true);share.document.getElementById('app').innerHTML=`${s.started?'':'<div style="text-align:center">'+LOGO+'</div>'}<h1>${esc(s.title||'Gridwit')}</h1>${board(s,false).replace(/disabled /g,'')}${scores(s)}`;
  s.used&&share.document.querySelectorAll('.tile').forEach(b=>b.style.opacity=b.textContent?1:.25)}}
 
 /* player */
@@ -158,15 +181,15 @@ function join(){
  peer=new Peer();setTimeout(()=>{if($('err'))$('err').textContent='Still trying… check the code and your internet, or press Back.'},10000);
  peer.on('error',()=>$('err')&&($('err').textContent='Could not find that room. Check the code.'));
  peer.on('open',()=>{conn=peer.connect('gridwit-'+code);
-  conn.on('open',()=>conn.send({join:me}));
-  conn.on('data',m=>{if(m.sound)return sound(m.sound);if(m.error){alert(m.error);return location.reload()}player(m.state)});
-  conn.on('close',()=>app.innerHTML='<h1>Host disconnected</h1><button onclick="location.reload()">Back to start</button>')});
+  conn.on('open',()=>conn.send({join:me,pic:myPic}));
+  conn.on('data',m=>{if(m.kicked){kicked=true;showMedia(document,'');app.innerHTML='<div class="home"><h1>You were removed from this game</h1><button onclick="location.reload()">Back to start</button></div>';return}if(m.sound)return sound(m.sound);if(m.error){alert(m.error);return location.reload()}player(m.state)});
+  conn.on('close',()=>!kicked&&(showMedia(document,''),app.innerHTML='<h1>Host disconnected</h1><button onclick="location.reload()">Back to start</button>'))});
 }
 function playerHTML(s){const i=s.you,can=s.cur&&!s.wait&&!s.reveal&&s.buzz===null&&!s.locked.includes(i);
- return`<h1>${badge(i)} ${esc(s.players[i].name)}</h1>${scores(s)}`+(!s.started?'<p class="q">You’re in. Waiting for the host to start.</p>':board(s,false,i))+
+ return`<h1>${badge(i,s.players[i].pic)} ${esc(s.players[i].name)}</h1>${scores(s)}`+(!s.started?'<p class="q">You’re in. Waiting for the host to start.</p>':board(s,false,i))+
  (s.gold&&s.cur&&s.buzz===i&&s.wager===null?`<p>Wager any amount, $1 or more</p><input id="w${i}" type="number" min="1"> <button onclick="const n=$('w${i}').value;${dev?`act(${i},{wager:n})`:'conn.send({wager:n})'}">Lock in wager</button>`:'')+
  (s.cur&&!s.gold&&!s.reveal?`<button class="buzz red" ${can?'':'disabled'} onclick="${dev?`act(${i},{buzz:1})`:'this.disabled=true;conn.send({buzz:1})'}">${s.buzz===i?'Answer now!':'Buzz'}</button>`:'')}
-function player(s){app.innerHTML=s.started?playerHTML(s):`<div class="home">${LOGO}${playerHTML(s)}</div>`}
+function player(s){showMedia(document,s.media,true);app.innerHTML=s.started?playerHTML(s):`<div class="home">${LOGO}${playerHTML(s)}</div>`}
 let base=devicePixelRatio,zt;
 addEventListener('resize',()=>{if(devicePixelRatio===base)return;let z=document.getElementById('zoom');if(!z){z=document.createElement('div');z.id='zoom';document.body.append(z)}
 z.textContent='Zoom '+Math.round(devicePixelRatio/base*100)+'% (Ctrl+0 resets)';clearTimeout(zt);zt=setTimeout(()=>z.remove(),2000)});
