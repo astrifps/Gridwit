@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build" content="3"><title>Gridwit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="build" content="4"><title>Gridwit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">
 *{box-sizing:border-box}html{min-height:100%}
@@ -61,10 +61,12 @@ function load(input,then){const f=input.files[0];if(!f)return;f.text().then(t=>{
 if(!d.cats.every(c=>c.qs.length))throw 0;draft=d;eb='cats';then()}).catch(()=>alert('That is not a Gridwit game file.'))}
 
 /* host */
+function loading(title){app.innerHTML=`<div class="home">${LOGO}<h1>${title}</h1><div class="spin"></div><p id="err">This can take a few seconds.</p><button onclick="location.reload()">Back</button></div>`}
 function host(){
  code=Math.random().toString(36).slice(2,7).toUpperCase();
  peer=new Peer('gridwit-'+code);
  peer.on('error',e=>alert('Connection problem: '+e.type));
+ loading('Creating your room…');peer.on('open',update);
  peer.on('connection',c=>{
   c.on('data',m=>{
    if(m.join){let p=players.find(p=>p.name==m.join);
@@ -74,7 +76,6 @@ function host(){
   });
   c.on('close',update);
  });
- update();
 }
 function act(i,m){if(m.wager!==undefined&&cur&&gold&&i===buzz&&wager===null){const n=Math.floor(+m.wager);
   if(n>=1&&Number.isSafeInteger(n)){wager=n;countdown();update()}}
@@ -154,7 +155,7 @@ function join(){
  code=$('code').value.trim().toUpperCase();me=$('name').value.trim();
  if(!code||!me)return $('err').textContent='Enter the room code and your name.';
  sound('buzz');app.innerHTML=`<div class="home">${LOGO}<h1>Joining ${esc(code)}</h1><div class="spin"></div><p id="err">Connecting…</p><button onclick="location.reload()">Back</button></div>`;
- peer=new Peer();
+ peer=new Peer();setTimeout(()=>{if($('err'))$('err').textContent='Still trying… check the code and your internet, or press Back.'},10000);
  peer.on('error',()=>$('err')&&($('err').textContent='Could not find that room. Check the code.'));
  peer.on('open',()=>{conn=peer.connect('gridwit-'+code);
   conn.on('open',()=>conn.send({join:me}));
