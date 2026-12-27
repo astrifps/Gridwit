@@ -1,38 +1,38 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="build" content="7"><title>Gridwit</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="build" content="8"><title>Gridwit</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style id="css">
-*{box-sizing:border-box}html{min-height:100%}
-body{margin:0;min-height:100vh;padding:clamp(12px,2vw,36px);background:radial-gradient(circle at 15% 0,#4b2a7b,transparent 55%),radial-gradient(circle at 100% 100%,#0d6b6e,transparent 50%),#17132b;background-attachment:fixed;color:#f6f3ff;font:clamp(15px,1.1vw,22px)/1.45 "Segoe UI",system-ui,sans-serif}
-#app{width:100%}h1{font:900 clamp(30px,4vw,64px)/1.1 "Segoe UI Black","Segoe UI",sans-serif;margin:0 0 16px}
-button,input,textarea,.file{font:inherit;border-radius:12px;border:1px solid #ffffff38;padding:.55em 1em;background:#ffffff14;color:inherit}
-button,.file{cursor:pointer;display:inline-block;margin:4px;font-weight:700}
-button:hover:enabled,.file:hover{background:#ffffff2e}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #ffd166}
-.grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.6vw;margin:14px 0;min-height:56vh}
-.col{display:flex;flex-direction:column;gap:.6vw}.cat{display:grid;place-items:center;min-height:3.4em;padding:6px;background:#ffffff1f;border-radius:12px;font-weight:800;text-align:center;overflow-wrap:anywhere}
-.tile{flex:1;margin:0;font-size:clamp(20px,3vw,56px);font-weight:900;border:0;color:#17132b;background:#5eead4;box-shadow:0 5px #00000055}
-.tile:nth-of-type(2){background:#7dd3fc}.tile:nth-of-type(3){background:#c4b5fd}.tile:nth-of-type(4){background:#f9a8d4}.tile:nth-of-type(5){background:#fdba74}
-.tile:hover:enabled{filter:brightness(1.15);background:#fff}.tile:disabled{opacity:.9}.tile:empty{opacity:.15}
-.q{display:grid;place-content:center;min-height:40vh;font-size:clamp(26px,3.6vw,72px);font-weight:800;text-align:center;white-space:pre-wrap;padding:24px;background:#fff;color:#241b45;border-radius:22px}
-.ans{padding:16px;background:#ffd166;color:#241b45;border-radius:12px;font-size:1.3em;font-weight:700}
-.green,.red{background:#15803d;border:0;color:#fff}.red{background:#dc2647}.green:hover:enabled{background:#166534}.red:hover:enabled{background:#be123c}
-.buzz{display:block;width:100%;max-width:520px;height:18vh;min-height:90px;margin:16px auto;font-size:2em;border-radius:999px;box-shadow:0 8px #00000055}
+:root{--ink:#1d1b2f;--paper:#fbf3e4;--red:#e4472f;--blue:#2457d6;--yellow:#ffc53d;--green:#14804a;--pink:#f490b5;--teal:#2fb8a6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(14px,2vw,32px);background:var(--paper);color:var(--ink);font:clamp(15px,1.1vw,21px)/1.45 "Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.cat,.tile,.q,.buzz{font-family:Bahnschrift,"Segoe UI",sans-serif}h1{font-size:clamp(28px,3vw,54px);line-height:1.05;margin:0 0 14px}
+button,input,textarea,.file{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:.5em 1em}
+button,.file{cursor:pointer;display:inline-block;margin:4px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
+button:hover:enabled,.file:hover{background:var(--yellow)}button:active:enabled{transform:translate(3px,3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:#fff}
+.grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.8vw;margin:14px 0;min-height:56vh}
+.col{display:flex;flex-direction:column;gap:.8vw}.cat{display:grid;place-items:center;min-height:3.4em;padding:6px;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:6px;font-weight:700;text-align:center;overflow-wrap:anywhere}
+.col:nth-child(5n+2) .cat{background:var(--blue)}.col:nth-child(5n+3) .cat{background:var(--green)}.col:nth-child(5n+4) .cat{background:var(--yellow);color:var(--ink)}.col:nth-child(5n) .cat{background:var(--pink);color:var(--ink)}
+.tile{flex:1;margin:0;font-size:clamp(20px,2.6vw,54px);font-weight:700;padding:.1em}.tile:disabled{background:transparent;border-style:dashed;opacity:.3}
+.q{display:grid;place-content:center;min-height:40vh;padding:28px;font-size:clamp(26px,3.6vw,68px);font-weight:700;text-align:center;white-space:pre-wrap;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:8px 8px 0 var(--blue)}
+.ans{padding:16px;background:var(--yellow);border:2px solid var(--ink);border-radius:6px;font-size:1.3em;font-weight:700}
+.green,.red{background:var(--green);color:#fff}.red{background:var(--red)}.green:hover:enabled{background:#0f6338}.red:hover:enabled{background:#bd3420}
+.buzz{display:block;width:100%;max-width:520px;height:18vh;min-height:90px;margin:18px auto;font-size:2.4em;border-width:4px;box-shadow:0 8px 0 var(--ink)}
 .row textarea{width:49%;margin:2px .5% 2px 0;min-height:4em}
-.zoom{animation:zoom .6s ease-out}.flip{animation:flip .7s ease-out}.fade{animation:fade .5s}
-@keyframes zoom{from{transform:scale(.1);opacity:0}}@keyframes flip{from{transform:perspective(900px) rotateX(-90deg);opacity:0}}@keyframes fade{from{opacity:0}}
-.badge{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;margin-right:8px;color:#17132b;vertical-align:middle;font-family:"Segoe UI Symbol",sans-serif}
-.hit{text-align:center;font-size:1.6em;margin:14px auto;padding:16px;border:4px solid var(--c);border-radius:20px;box-shadow:0 0 30px var(--c);animation:pop .5s ease-out}
-.hit .badge{font-size:1.6em}@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}}
-.buzz{animation:pulse 1.2s infinite alternate}.buzz:disabled{animation:none}@keyframes pulse{to{transform:scale(1.05);box-shadow:0 0 35px #ff6b6b}}
-.home{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.home h1,.home h2,.home p{margin:8px 0;text-align:center}
-.home .q{min-height:0;width:min(700px,100%);font-size:clamp(28px,3vw,56px)}.home input{text-align:center}
-.logo{width:clamp(96px,16vh,200px);height:auto;aspect-ratio:1;filter:drop-shadow(0 10px 24px #0008);animation:float 3s ease-in-out infinite alternate}@keyframes float{to{transform:translateY(-10px)}}
-.spin{width:48px;height:48px;border:6px solid #ffffff33;border-top-color:#5eead4;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-#media iframe{display:block;margin:0 auto 12px;width:min(720px,100%);height:40vh;border:0;border-radius:16px;background:#000}
-img.badge{object-fit:cover}.pfp{width:96px;height:96px;border-radius:50%}
-#zoom{position:fixed;right:16px;bottom:16px;background:#fff;color:#241b45;padding:8px 14px;border-radius:99px;font-weight:700}
-.dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dev section{background:#00000045;border-radius:16px;padding:12px}
+.badge{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border:2px solid var(--ink);border-radius:50%;margin-right:8px;vertical-align:middle;object-fit:cover;font-family:"Segoe UI Symbol",sans-serif}
+.hit{text-align:center;font-size:1.6em;margin:14px auto;padding:14px;background:var(--c);border:3px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--ink);animation:pop .3s ease-out}
+.home{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.home .q{min-height:0;width:min(700px,100%)}
+.cards{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:stretch;margin-top:12px}
+.card{width:min(360px,100%);padding:20px;background:#fff;border:3px solid var(--ink);border-radius:8px;box-shadow:8px 8px 0 var(--c,var(--red))}.card h2{margin:0 0 12px}.card input{width:100%;margin:4px 0;text-align:center}
+.logo{width:clamp(80px,13vh,150px);height:auto;aspect-ratio:1}.pfp{width:80px;height:80px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;display:block;margin:0 auto}.pfp[hidden]{display:none}
+.spin{width:44px;height:44px;border:6px solid #1d1b2f22;border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}
+#media iframe{display:block;margin:0 auto 12px;width:min(720px,100%);height:40vh;border:3px solid var(--ink);border-radius:8px;background:#000}
+#zoom{position:fixed;right:16px;bottom:16px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:6px}
+.dev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.dev section{border:2px dashed var(--ink);border-radius:8px;padding:12px}
 .dev .grid{min-height:0}.dev .tile{font-size:15px;min-height:38px;padding:2px}.dev .cat{font-size:11px}.dev .q{font-size:18px;min-height:0;padding:12px}.dev h1{font-size:26px}
+.zoom{animation:zoom .45s ease-out}.flip{animation:flip .55s ease-out}.fade{animation:fade .3s}
+@keyframes zoom{from{transform:scale(.2);opacity:0}}@keyframes flip{from{transform:perspective(900px) rotateX(-90deg)}}@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.7)}}@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.zoom,.flip,.fade,.hit{animation:none}}
 </style></head><body><div id="app"></div>
 <script src="peerjs.min.js"></script>
 <script>
@@ -49,8 +49,11 @@ function sound(type){
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)});
 }
 function exitGame(){share?.close();location.reload()}
-function home(){app.innerHTML=`<div class="home">${LOGO}<h1>Gridwit</h1><p>Version ${document.querySelector("meta[name=build]").content}</p><button onclick="host()">Host a game</button><button onclick="editor()">Make a game</button><button onclick="devMode()">Dev mode</button>
-<h2>Your profile</h2><img id="me" class="pfp" ${myPic?`src="${myPic}"`:'hidden'}><label class="file">Choose picture<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>${window.gridwit?'<button onclick="google(this)">Sign in with Google</button>':''}<h2>Join a game</h2><input id="code" placeholder="Room code" maxlength="5"> <input id="name" placeholder="Username" maxlength="16" value="${esc(localStorage.getItem('name')||'')}"> <button onclick="join()">Join</button><p id="err"></p></div>`}
+function home(){app.innerHTML=`<div class="home">${LOGO}<h1>Gridwit</h1><div class="cards">
+<div class="card"><h2>Join a game</h2><img id="me" class="pfp" alt="Your picture" ${myPic?`src="${myPic}"`:'hidden'}><label class="file">Choose picture<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>${window.gridwit?'<button onclick="google(this)">Sign in with Google</button>':''}
+<input id="name" placeholder="Username" aria-label="Username" maxlength="16" value="${esc(localStorage.getItem('name')||'')}"><input id="code" placeholder="Room code" aria-label="Room code" maxlength="5" style="text-transform:uppercase"><button class="primary" onclick="join()">Join game</button><p id="err" role="alert"></p></div>
+<div class="card" style="--c:var(--teal)"><h2>Run a game</h2><p>You read the questions and keep score.</p><button class="primary" onclick="host()">Host a game</button><button onclick="editor()">Make a game</button><button onclick="devMode()">Dev mode</button></div></div>
+<p>Version ${document.querySelector("meta[name=build]").content}</p></div>`}
 
 /* editor */
 function editor(){draft.cats2=draft.cats2||[1,2,3,4,5].map(blankCat);app.innerHTML=`<h1>Make a game</h1><input value="${esc(draft.title)}" oninput="draft.title=this.value">
@@ -134,7 +137,7 @@ function kick(i){const p=players[i];if(!confirm('Kick '+p.name+'?'))return;banne
  players.splice(i,1);locked=locked.filter(j=>j!==i).map(j=>j>i?j-1:j);if(turn>i)turn--;if(turn>=players.length)turn=0;
  if(buzz===i){buzz=null;if(gold&&cur)reveal=true}else if(buzz>i)buzz--;
  if(!players.length){stop();started=reveal=false;cur=null}update()}
-const scores=s=>s.players.map((p,i)=>`<button ${s.host?`onclick="turn=${i};update()"`:'disabled style="opacity:1"'}>${badge(i,p.pic)}${esc(p.name)}${i===s.buzz?' 🔔':i===s.turn?' 👈':''}: $${p.score}</button>`).join('');
+const scores=s=>s.players.map((p,i)=>`<button ${s.host?`onclick="turn=${i};update()"`:'disabled style="opacity:1"'}>${badge(i,p.pic)}${esc(p.name)}${i===s.buzz?' 🔔':i===s.turn?' (choosing)':''}: $${p.score}</button>`).join('');
 function board(s,can,who){const anim=s.anim?(s.reveal?'flip':s.cur?'zoom':'fade'):'';
  return`<div class="${anim}">${screen(s,can,who)}</div>`}
 function screen(s,can,who){
